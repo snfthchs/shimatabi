@@ -35,6 +35,6 @@
 ## 残るリスクと、確認できていないこと
 - 1回の相談で、トークンの取得、交換、応答がすべて遅い場合は、通常より長く待つ。
 - アプリと同じIAMロールを使える人は、同じ接続ができる。ロールを使える範囲は、インフラ側で制限する。
-- この実装をクラウドに反映した状態での動作は、この記録の時点では確認していない。接続の設定そのものは、同じロールとイメージの単発の実行で、LLMのAPIを呼べることを確認した。
+- 2026-11-29に、この実装をクラウドに反映して、起動のログが連携の認証になること、例文2件のAI相談にLLMが答え、失敗の警告と相談の文章がログにないことを確認した。トークンの更新（有効時間を超えて動かし続けた場合）と、失敗したときのクラウドでの動きは、確認していない。
 
 参照: [Workload Identity Federation](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation)、[AWSでの利用](https://platform.claude.com/docs/en/manage-claude/wif-providers/aws)
