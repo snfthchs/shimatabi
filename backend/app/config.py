@@ -25,6 +25,12 @@ class Settings:
     anthropic_api_key: str | None = field(default=None, repr=False)
     # LLMのモデル。
     anthropic_model: str = DEFAULT_ANTHROPIC_MODEL
+    # 以下は、APIキーを使わずに、AWSのIAMロールとの連携でLLMに接続する場合の設定。
+    # ワークスペースID以外がそろっていて、APIキーがないときに使う。ログには出さない。
+    anthropic_federation_rule_id: str | None = field(default=None, repr=False)
+    anthropic_organization_id: str | None = field(default=None, repr=False)
+    anthropic_service_account_id: str | None = field(default=None, repr=False)
+    anthropic_workspace_id: str | None = field(default=None, repr=False)
     # ログインのCookieに、必ず `Secure` を付ける（HTTPSの手前で、通信がHTTPになる構成のため）。
     cookie_secure: bool = False
     # デモ用の事業者のパスワード。未設定なら、ローカル用の公開している値を使う。
@@ -51,6 +57,10 @@ def get_settings() -> Settings:
         pii_encryption_key=os.environ.get("PII_ENCRYPTION_KEY") or None,
         anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY") or None,
         anthropic_model=os.environ.get("ANTHROPIC_MODEL") or DEFAULT_ANTHROPIC_MODEL,
+        anthropic_federation_rule_id=os.environ.get("ANTHROPIC_FEDERATION_RULE_ID") or None,
+        anthropic_organization_id=os.environ.get("ANTHROPIC_ORGANIZATION_ID") or None,
+        anthropic_service_account_id=os.environ.get("ANTHROPIC_SERVICE_ACCOUNT_ID") or None,
+        anthropic_workspace_id=os.environ.get("ANTHROPIC_WORKSPACE_ID") or None,
         cookie_secure=(os.environ.get("COOKIE_SECURE") or "").lower() == "true",
         demo_password=os.environ.get("DEMO_PASSWORD") or None,
         db_host=os.environ.get("DB_HOST") or None,

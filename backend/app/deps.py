@@ -64,7 +64,7 @@ CurrentUserDep = Annotated[BusinessUser, Depends(get_current_business_user)]
 
 
 def get_concierge_provider() -> ConciergeProvider:
-    """設定（`ANTHROPIC_API_KEY` の有無）で選んだ、AIプロバイダー。テストでは、差し替えられる。"""
+    """設定（APIキーか、連携の設定の有無）で選んだ、AIプロバイダー。テストでは、差し替えられる。"""
     return get_provider(get_settings())
 
 
