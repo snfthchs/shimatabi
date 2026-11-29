@@ -86,7 +86,7 @@ npm --prefix frontend run gen:api
 
 - 流れは、①文章から条件を取り出す（AIプロバイダー）→ ②**アプリがDBを検索する** → ③返答文を作る（AIプロバイダー）。**検索と予約は、AIに任せない**ので、提案は、必ずDBにある体験と受付中の便だけになる。理由（子連れ可、那覇からの時間、残席など）は、DBの事実からアプリが作る。
 - 条件に合う便がないときは、条件を1つずつ外して再検索し、件数のある緩め方（「雨の条件を外すと1件あります」）を返す。条件が読み取れないときは、一覧へ誘導する文を返す。
-- AIプロバイダーは、`ANTHROPIC_API_KEY` の有無で選ぶ。あれば、**LLM（Claude）**で答え、なければ、**ルールベースのモック**で答える（`AI_PROVIDER` は、なくなった）。LLMが失敗したとき（残高切れ・上限・回線・拒否など）も、モックで答える。失敗のあと30秒間は、LLMを呼ばない。モデルは、`ANTHROPIC_MODEL`（既定は `claude-haiku-5-5`）で選ぶ。選択肢は、[README](../README.md)にある。
+- AIプロバイダーは、設定で選ぶ。`ANTHROPIC_API_KEY` があれば、そのキーで**LLM（Claude）**に接続する。キーがなく、連携の設定がそろっていれば、AWSのIAMロールとの連携でLLMに接続する（[ADR 0009](adr/0009-llm-workload-identity.md)）。どちらもなければ、**ルールベースのモック**で答える（`AI_PROVIDER` は、なくなった）。LLMが失敗したとき（残高切れ・上限・回線・拒否など）も、モックで答える。失敗のあと30秒間は、LLMを呼ばない。モデルは、`ANTHROPIC_MODEL`（既定は `claude-haiku-5-5`）で選ぶ。選択肢は、[README](../README.md)にある。
 - LLMの担当は、①条件の抽出（JSONスキーマで受け取り、`Conditions` で検証）と、②返答の冒頭の1〜2文だけ。LLMに渡すのは、①旅行者の文章（個人情報を伏せたあと）と今日の日付、②読み取った条件と、見つかった体験（候補）の**体験名・要約・理由・料金**（最大5件。ガードを通す）で、**予約者の個人情報と、体験の説明文・事業者名・便の詳細は、渡さない**。候補が0件のときは、LLMを呼ばない。
 - モックが読み取れる言葉は、`backend/app/ai/mock_provider.py` の冒頭にある。
 - 旅行者の文章は、**ログに残さず**、応答にも含めない。
@@ -105,7 +105,7 @@ npm --prefix frontend run gen:api
    cd backend && .venv/bin/python scripts/check_llm.py
    ```
 
-7. バックエンドを再起動する。ログに、「AIコンシェルジュ: LLM（モデル: …）」と出れば、LLMで動いている。使用量は、Consoleの [Usage](https://platform.claude.com/usage) で見られる。
+7. バックエンドを再起動する。ログに、「AIコンシェルジュ: LLM（モデル: …、認証: APIキー）」と出れば、LLMで動いている。使用量は、Consoleの [Usage](https://platform.claude.com/usage) で見られる。
 - 設計は、[設計の概要](product/design-overview.md)の6章にある。
 
 ## クラウドで動かすときの設定
@@ -122,6 +122,16 @@ npm --prefix frontend run gen:api
 | `DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USER` | `DB_HOST` を指定すると、PostgreSQLに接続する |
 | `DB_AUTH` | `iam`（既定。IAMの短命のトークン。`AWS_REGION` が必要）か、`password`（`DB_PASSWORD` を使う） |
 | `DB_SSLMODE`、`DB_SSL_ROOT_CERT` | 既定は `verify-full`（サーバー証明書を検証する）。証明書のファイルは、イメージに含めている |
+
+クラウドでは、APIキーを使わずに、IAMロールとの連携でLLMに接続できる。
+
+| 環境変数 | 内容 |
+|---|---|
+| `ANTHROPIC_FEDERATION_RULE_ID`、`ANTHROPIC_ORGANIZATION_ID`、`ANTHROPIC_SERVICE_ACCOUNT_ID` | 連携の設定。3つと `AWS_REGION` がそろい、`ANTHROPIC_API_KEY` がないときに使う。一部だけの場合は、モックで答え、足りない名前を起動のログに出す |
+| `ANTHROPIC_WORKSPACE_ID` | 任意。連携のルールが、複数のワークスペースを対象にする場合に指定する |
+| `ANTHROPIC_MODEL` | LLMのモデル。指定がなければ、`claude-haiku-5-5` |
+
+連携で動いているかは、起動のログ（「AIコンシェルジュ: LLM（モデル: …、認証: AWSのIAMロールとの連携）」）と、失敗の警告で確かめる。
 
 PostgreSQLでテストする場合は、テスト専用のDBを `TEST_DATABASE_URL`（`postgresql+psycopg://...`）に指定して、`pytest` を実行する。指定したDBのテーブルは、テストのたびに消える。
 
