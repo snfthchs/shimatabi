@@ -15,7 +15,7 @@ python_version = "3.12"
 strict = true
 files = ["app", "tests"]
 
-# boto3 には型の情報がないため、型チェックの対象から外す。
+# boto3 と botocore には型の情報がないため、型チェックの対象から外す。
 [[tool.mypy.overrides]]
-module = ["boto3"]
+module = ["boto3", "botocore.config"]
 ignore_missing_imports = true
